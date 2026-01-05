@@ -13,6 +13,17 @@ spec:
       labels:
         app: backend
     spec:
+      initContainers:
+        - name: wait-for-mysql
+          image: busybox
+          command:
+            - sh
+            - -c
+            - |
+              echo "Waiting for MySQL..."
+              until nc -z mysql-service.my-app.svc.cluster.local 3306; do
+                sleep 5
+              done
       containers:
       - name: backend
         image: shejulv088/rankx-backend:v1
@@ -23,23 +34,22 @@ spec:
             name: backend-config
         - secretRef:
             name: backend-secret
-              # /* resources:
-              #   requests:
-              #        memory: "150Mi"
-              #    cpu: "50m"
-              #  limits:
-              #        memory: "200Mi"
-              #         cpu: "100m"*/
         livenessProbe:
           httpGet:
             path: /actuator/health
             port: 8080
-          initialDelaySeconds: 120
+          initialDelaySeconds: 60
           periodSeconds: 20
         readinessProbe:
           httpGet:
             path: /actuator/health
             port: 8080
-          initialDelaySeconds: 60
+          initialDelaySeconds: 30
           periodSeconds: 15
-
+            #        resources:
+          #          requests:
+            #            memory: "150Mi"
+              #            cpu: "50m"
+              #          limits:
+            #            memory: "200Mi"
+            #            cpu: "100m"
