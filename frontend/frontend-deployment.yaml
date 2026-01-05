@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
       - name: frontend
-        image: shejulv088/frontend:v3
+        image: shejulv088/rankx-frontend:v1
         ports:
         - containerPort: 80
           #        resources:

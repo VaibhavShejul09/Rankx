@@ -1,13 +1,15 @@
 apiVersion: apps/v1
-kind: Deployment
+kind: StatefulSet
 metadata:
   name: mysql
   namespace: my-app
 spec:
-  replicas: 1
+  serviceName: mysql-service
+  replicas: 2
   selector:
     matchLabels:
       app: mysql
+
   template:
     metadata:
       labels:
@@ -33,29 +35,36 @@ spec:
               key: MYSQL_DATABASE
 
         volumeMounts:
-        - name: mysql-local-storage
+        - name: mysql-data
           mountPath: /var/lib/mysql
 
         livenessProbe:
           exec:
             command:
-            - sh
-            - -c
-            - mysqladmin ping -uroot -p$MYSQL_ROOT_PASSWORD
-          initialDelaySeconds: 120
+              - sh
+              - -c
+              - mysqladmin ping -uroot -p$MYSQL_ROOT_PASSWORD
+          initialDelaySeconds: 180
           periodSeconds: 30
+          timeoutSeconds: 5
+          failureThreshold: 6
 
         readinessProbe:
           exec:
             command:
-            - sh
-            - -c
-            - mysqladmin ping -uroot -p$MYSQL_ROOT_PASSWORD
-          initialDelaySeconds: 60
-          periodSeconds: 15
+              - sh
+              - -c
+              - mysqladmin ping -uroot -p$MYSQL_ROOT_PASSWORD
+          initialDelaySeconds: 120
+          periodSeconds: 20
+          timeoutSeconds: 5
+          failureThreshold: 6
 
-      volumes:
-       - name: mysql-local-storage
-         hostPath:
-            path: /home/vaibhav/project/RankX/mysql-local-storage
-            type: DirectoryOrCreate
+  volumeClaimTemplates:
+  - metadata:
+      name: mysql-data
+    spec:
+      accessModes: ["ReadWriteOnce"]
+      resources:
+        requests:
+          storage: 5Gi
